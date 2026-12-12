@@ -16,7 +16,11 @@ jobs:
           python-version: '3.12'
       - name: Run integration tests
         run: python research/rc0_test.py > rc0-vector.json
+      - name: Run conditional reuse experiment
+        run: python research/rc0_reuse_test.py | tee rc0-reuse.json
       - uses: actions/upload-artifact@v4
         with:
           name: rc0-vector
-          path: rc0-vector.json
+          path: |
+            rc0-vector.json
+            rc0-reuse.json
