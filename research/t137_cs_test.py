@@ -31,7 +31,7 @@ def secret(s,a,i):return H(2,s,a,bytes([i]))
 def key(s,a):return H(3,a,*[chain(a,i,secret(s,a,i),0,15) for i in range(L)])
 def sign(s,a,m):return b''.join(chain(a,i,secret(s,a,i),0,d) for i,d in enumerate(encode(m)))
 def verify(pk,a,m,sig):
- if len(pk)!=N or len(a)!=16 or len(m)!=N or len(sig)!=L*N:return False
+ if len(pk)!=N or len(a) not in (16,32) or len(m)!=N or len(sig)!=L*N:return False
  return compare_digest(pk,H(3,a,*[chain(a,i,sig[i*N:(i+1)*N],d,15) for i,d in enumerate(encode(m))]))
 if __name__=='__main__':
  import time
