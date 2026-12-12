@@ -3,8 +3,8 @@ import hashlib
 import secrets
 
 
-def commit(i, view):
-    return hashlib.sha256(b'T137/toy/view/v1' + bytes([i]) + view).digest()
+def commit(i, view, outputs):
+    return hashlib.sha256(b'T137/toy/view/v1' + bytes([i]) + bytes(outputs) + view).digest()
 
 
 def prove(x, y):
@@ -17,7 +17,7 @@ def prove(x, y):
     r = tuple(secrets.randbits(1) for _ in range(3))
     z = tuple((a[i]&b[i]) ^ (a[i]&b[(i+1)%3]) ^ (a[(i+1)%3]&b[i]) ^ r[i] ^ r[(i+1)%3] for i in range(3))
     views = tuple(bytes([a[i], b[i], r[i]]) + secrets.token_bytes(32) for i in range(3))
-    return tuple(commit(i, v) for i,v in enumerate(views)), z, views
+    return tuple(commit(i, v, z) for i,v in enumerate(views)), z, views
 
 
 def verify(commitments, outputs, target, challenge, openings):
@@ -29,7 +29,7 @@ def verify(commitments, outputs, target, challenge, openings):
     u,v = openings
     if any(len(w)!=35 or any(b not in (0,1) for b in w[:3]) for w in openings):
         return False
-    if commit(i,u)!=commitments[i] or commit(j,v)!=commitments[j]:
+    if commit(i,u,outputs)!=commitments[i] or commit(j,v,outputs)!=commitments[j]:
         return False
     a,b,r = u[:3]
     c,d,s = v[:3]
