@@ -11,7 +11,8 @@ def rol(v, n):
     return ((v << n) | (v >> (64-n))) & MASK
 
 
-def evaluate(data, helper=False):
+def evaluate(data, helper=False, record=False):
+    views = [[], [], []]
     if helper:
         raw = secrets.token_bytes(1800 * 8)
         masks = iter(int.from_bytes(raw[i:i+8], 'little') for i in range(0, len(raw), 8))
@@ -27,6 +28,9 @@ def evaluate(data, helper=False):
         a[0].append(u)
         a[1].append(v)
         a[2].append(u ^ v ^ int.from_bytes(p[8*i:8*i+8], 'little'))
+    if record:
+        for i in range(3):
+            views[i].extend(a[i])
     for rc in RC:
         b = []
         for s in a:
@@ -46,8 +50,15 @@ def evaluate(data, helper=False):
                 r = [next(masks) if helper else secrets.randbits(64) for _ in range(3)]
                 for i in range(3):
                     j = (i+1)%3
+                    if record:
+                        views[i].append(r[i])
                     a[i][k] = b[i][k]^ (u[i]&v[i]) ^ (u[i]&v[j]) ^ (u[j]&v[i]) ^ r[i]^r[j]
         a[0][0] ^= rc
+        if record:
+            for i in range(3):
+                views[i].extend(a[i])
+    if record:
+        return tuple(tuple(v) for v in views), tuple(tuple(s[:8]) for s in a)
     return b''.join((a[0][i]^a[1][i]^a[2][i]).to_bytes(8,'little') for i in range(8))
 
 
