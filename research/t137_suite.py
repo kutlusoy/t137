@@ -32,7 +32,7 @@ def sign(s,m,pk=None):
  if pk is None:pk=key(s)
  if len(pk)!=N:raise ValueError('public key length')
  s=derive(s)
- r=token_bytes(N);idx,ls=select(pk,r,m);out=[r];roots=[]
+ r=shake_256(SUITE+b'\x07'+s+token_bytes(N)+pk+m).digest(N);idx,ls=select(pk,r,m);out=[r];roots=[]
  for j,i in enumerate(ls):
   a=address(255,idx,j);secret=lambda z:F(3,s,a,z.to_bytes(2,'big'));rt,p=streaming((F(4,a,secret(z)) for z in range(1<<A)),A,i,lambda h,j,x,y:F(1,a,bytes([h]),j.to_bytes(4,'big'),x,y));out.extend([secret(i),p]);roots.append(rt)
  x=F(5,*roots)
