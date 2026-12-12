@@ -3,7 +3,7 @@ import hashlib
 import secrets
 from shared_keccak import evaluate
 from seeded_opening import encode, decode
-from replay import replay
+from replay import canonical_input
 from transcript import commitment, challenge, words
 
 
@@ -26,7 +26,7 @@ def verify(pk,message,proof):
         i=challenge(pk,message,commits,outputs)
         j=(i+1)%3
         u,v=decode(i,opening)
-        if not replay(i,u,v,fixed_input=True):
+        if not (canonical_input(i,u) and canonical_input(j,v)):
             return False
         if tuple(u[-25:-17])!=tuple(outputs[i]) or tuple(v[-25:-17])!=tuple(outputs[j]):
             return False
