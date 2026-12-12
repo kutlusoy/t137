@@ -46,7 +46,7 @@ def sign(s,m,pk=None):
  if not compare_digest(pk[N:],x):raise ValueError('public key mismatch')
  return b''.join(out)
 def verify(pk,m,sig):
- if len(pk)!=N or len(sig)!=SIZE:return False
+ if len(pk)!=2*N or len(sig)!=SIZE:return False
  pub=pk[:N]
  idx,ls=select(pk,sig[:N],m);off=N;roots=[]
  for j,i in enumerate(ls):
@@ -57,7 +57,7 @@ def verify(pk,m,sig):
   for j,b in enumerate(cs.encode(x)):
    v.append(cs.chain(a,j,sig[off:off+N],b,15));off+=N
   x=root(pub,cs.H(3,a,*v),i,sig[off:off+HEIGHTS[l]*N],address(pub,l,t,0));off+=HEIGHTS[l]*N;idx=t
- return compare_digest(pk,x)
+ return compare_digest(pk[N:],x)
 if __name__=='__main__':
  s=token_bytes(SEED_SIZE);pk=key(s)
  for j in range(1):
