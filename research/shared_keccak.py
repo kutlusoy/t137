@@ -11,9 +11,20 @@ def rol(v, n):
     return ((v << n) | (v >> (64-n))) & MASK
 
 
-def evaluate(data, helper=False, record=False):
+def mask_stream(seed, party):
+    if len(seed)!=32 or party not in range(3):
+        raise ValueError('Invalid mask seed')
+    raw=hashlib.shake_256(b'T137/masks/v1'+bytes([party])+seed).digest(4800)
+    return iter(int.from_bytes(raw[i:i+8],'little') for i in range(0,4800,8))
+
+
+def evaluate(data, helper=False, record=False, mask_seeds=None):
+    if mask_seeds is not None:
+        if len(mask_seeds)!=3 or len(set(mask_seeds))!=3:
+            raise ValueError('Expected three distinct seeds')
+        streams=[mask_stream(s,i) for i,s in enumerate(mask_seeds)]
     views = [[], [], []]
-    if helper:
+    if helper and mask_seeds is None:
         raw = secrets.token_bytes(1800 * 8)
         masks = iter(int.from_bytes(raw[i:i+8], 'little') for i in range(0, len(raw), 8))
     if len(data) > 135:
@@ -47,7 +58,7 @@ def evaluate(data, helper=False, record=False):
                 u = [s[(x+1)%5+5*y] for s in b]
                 u[0] ^= MASK
                 v = [s[(x+2)%5+5*y] for s in b]
-                r = [next(masks) if helper else secrets.randbits(64) for _ in range(3)]
+                r = [next(streams[i]) if mask_seeds is not None else next(masks) if helper else secrets.randbits(64) for i in range(3)]
                 for i in range(3):
                     j = (i+1)%3
                     if record:
