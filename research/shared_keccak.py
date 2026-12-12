@@ -11,7 +11,10 @@ def rol(v, n):
     return ((v << n) | (v >> (64-n))) & MASK
 
 
-def evaluate(data):
+def evaluate(data, helper=False):
+    if helper:
+        raw = secrets.token_bytes(1800 * 8)
+        masks = iter(int.from_bytes(raw[i:i+8], 'little') for i in range(0, len(raw), 8))
     if len(data) > 135:
         raise ValueError('Single absorption block only')
     p = bytearray(200)
@@ -40,7 +43,7 @@ def evaluate(data):
                 u = [s[(x+1)%5+5*y] for s in b]
                 u[0] ^= MASK
                 v = [s[(x+2)%5+5*y] for s in b]
-                r = [secrets.randbits(64) for _ in range(3)]
+                r = [next(masks) if helper else secrets.randbits(64) for _ in range(3)]
                 for i in range(3):
                     j = (i+1)%3
                     a[i][k] = b[i][k]^ (u[i]&v[i]) ^ (u[i]&v[j]) ^ (u[j]&v[i]) ^ r[i]^r[j]
@@ -51,5 +54,6 @@ def evaluate(data):
 if __name__ == '__main__':
     for n in range(136):
         data = bytes(range(n))
-        assert evaluate(data) == hashlib.shake_256(data).digest(64), n
+        for helper in (False, True):
+            assert evaluate(data, helper) == hashlib.shake_256(data).digest(64), (n, helper)
     print('136 shared SHAKE256 comparisons passed')
