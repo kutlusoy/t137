@@ -8,4 +8,8 @@ Executed integer simulation in JavaScript: 100 groups of 100 targets per conditi
 |8|354|390|387|
 |16|3132|3020|3086|
 
-Counts out of 10000 per cell. No consistent winner. Correlated targets and noncryptographic generator limit inference. Not full signature forgeries or security bounds. Keep integrated encoder unchanged pending stronger analysis. Prioritize FORS and address reuse analysis over marginal rank distribution tuning.
+Counts out of 10000 per cell. No consistent winner. Correlated targets and noncryptographic generator limit inference. Not full signature forgeries or security bounds.
+
+## Resolution
+
+Neither "Spread" (linear rescaling of the rank) nor "Triple" fixes the underlying problem: both still map the input digest onto a strict, non-random subset of the composition space, they just relocate which subset. The actual fix is rejection sampling against the exact composition count, as already implemented and validated in `encoder_review.py`/`cs_encoder.py`. `t137_cs_test.py`'s `encode()` now uses this (see `rank()`), confirmed to reach the full nominal digit range. See `RC0_REUSE_RESULTS.md` for the resulting forgery-rate change under forced address reuse.

@@ -13,9 +13,15 @@ def table():
    row.append(v)
   t.append(row)
  return t
+def rank(m):
+ t=table();total=t[L][S];b=(total-1).bit_length();size=(b+7)//8
+ for attempt in range(128):
+  r=int.from_bytes(shake_256(b'T137/CS16/rank/v2'+bytes([attempt])+m).digest(size),'big')&((1<<b)-1)
+  if r<total:return r
+ raise ValueError('sampling exhausted')
 def encode(m):
  if len(m)!=N:raise ValueError('digest length')
- r=int.from_bytes(m,'big');s=S;t=table();out=[]
+ r=rank(m);s=S;t=table();out=[]
  for k in range(L-1,-1,-1):
   for x in range(min(15,s)+1):
    c=t[k][s-x]
