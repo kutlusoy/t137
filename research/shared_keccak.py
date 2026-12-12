@@ -35,7 +35,7 @@ def evaluate(data, helper=False, record=False, mask_seeds=None):
     p[135] |= 128
     a = [[], [], []]
     for i in range(25):
-        u, v = secrets.randbits(64), secrets.randbits(64)
+        u, v = (secrets.randbits(64), secrets.randbits(64)) if i*8 < len(data) else (0, 0)
         a[0].append(u)
         a[1].append(v)
         a[2].append(u ^ v ^ int.from_bytes(p[8*i:8*i+8], 'little'))
