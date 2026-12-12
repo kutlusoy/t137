@@ -33,6 +33,7 @@ def sign(s,m,pk=None):
  x=F(5,*roots)
  for l in range(D):
   t,i=divmod(idx,1<<HEIGHTS[l]);rt,p=ht(s,l,t,i);out.extend([cs.sign(s,address(l,t,i),x),p]);x=rt;idx=t
+ if not compare_digest(pk,x):raise ValueError('public key mismatch')
  return b''.join(out)
 def verify(pk,m,sig):
  if len(pk)!=N or len(sig)!=SIZE:return False
