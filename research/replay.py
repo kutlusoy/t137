@@ -12,10 +12,22 @@ def linear(s):
     return t
 
 
-def replay(i, u, v):
+def canonical_input(i, view):
+    if i not in range(3) or len(view)!=1225:
+        return False
+    padding=[0]*17
+    if i==2:
+        padding[0]=31
+        padding[8]=1<<63
+    return tuple(view[8:25])==tuple(padding)
+
+
+def replay(i, u, v, fixed_input=False):
     if i not in range(3) or any(len(w)!=1225 or any(not isinstance(n,int) or not 0<=n<=MASK for n in w) for w in (u,v)):
         return False
     j = (i+1)%3
+    if fixed_input and not (canonical_input(i,u) and canonical_input(j,v)):
+        return False
     a,b = u[:25],v[:25]
     for rnd,rc in enumerate(RC):
         offset = 25+50*rnd
@@ -43,7 +55,10 @@ if __name__ == '__main__':
         views,outputs=evaluate(bytes(64),helper,record=True)
         for i in range(3):
             u,v=views[i],views[(i+1)%3]
-            assert replay(i,u,v)
+            assert replay(i,u,v,fixed_input=True)
+            bad_padding=list(u)
+            bad_padding[8]^=1
+            assert not replay(i,bad_padding,v,fixed_input=True)
             bad=list(u)
             bad[50]^=1
             assert not replay(i,bad,v)
